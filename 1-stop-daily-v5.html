@@ -1,0 +1,1073 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>1 Stop Daily — Review Tycoon</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Work+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{--primary:#1a5490;--gold:#f7b32b;--green:#16a34a;--red:#dc2626;--dark:#0f172a;--mid:#334155;--border:#e2e8f0;}
+body{font-family:'Work Sans',sans-serif;background:linear-gradient(140deg,#1a5490,#0d3a5f);min-height:100vh;display:flex;justify-content:center;align-items:flex-start;padding:12px;}
+.wrap{width:100%;max-width:1100px;background:#fff;border-radius:18px;box-shadow:0 20px 60px rgba(0,0,0,.45);overflow:hidden;}
+
+/* flash */
+.flash{position:fixed;inset:0;pointer-events:none;z-index:9999;opacity:0;transition:opacity .15s;}
+.flash.good{background:rgba(22,163,74,.22);}
+.flash.bad{background:rgba(220,38,38,.22);}
+.flash.show{opacity:1;}
+
+/* float score */
+.fscore{position:fixed;font-family:'Bebas Neue',cursive;font-size:30px;pointer-events:none;z-index:9998;opacity:0;transition:all .65s;}
+.fscore.show{opacity:1;transform:translateY(-55px)!important;}
+
+/* screens */
+.scr{display:none;flex-direction:column;min-height:680px;}
+.scr.on{display:flex;}
+
+/* WELCOME */
+#sw{background:linear-gradient(140deg,#1a5490,#0d3a5f);color:#fff;align-items:center;justify-content:center;text-align:center;padding:50px 24px;gap:20px;}
+#sw h1{font-family:'Bebas Neue',cursive;font-size:78px;letter-spacing:4px;text-shadow:3px 3px 0 rgba(0,0,0,.3);line-height:1;}
+#sw .sub{font-size:19px;opacity:.85;}
+.wbox{background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.22);border-radius:14px;padding:24px 34px;max-width:540px;backdrop-filter:blur(8px);}
+.wbox h2{font-size:21px;color:var(--gold);margin-bottom:11px;}
+.wbox ul{list-style:none;text-align:left;font-size:15px;line-height:2.3;}
+.wbox li::before{content:"⭐ ";}
+.btn{background:var(--gold);color:var(--dark);border:none;padding:14px 40px;font-size:17px;font-weight:700;border-radius:50px;cursor:pointer;transition:all .18s;font-family:'Work Sans',sans-serif;text-transform:uppercase;letter-spacing:1px;box-shadow:0 4px 14px rgba(0,0,0,.22);}
+.btn:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(0,0,0,.3);background:#ffc043;}
+.btn:active{transform:translateY(0);}
+.btn-red{background:var(--red);color:#fff;}
+.btn-red:hover{background:#b91c1c;}
+
+/* HEADER */
+.ghdr{background:var(--dark);color:#fff;padding:11px 18px;display:flex;justify-content:space-between;align-items:center;flex-shrink:0;}
+.ghdr-l{display:flex;align-items:center;gap:14px;}
+.ghdr h2{font-family:'Bebas Neue',cursive;font-size:24px;letter-spacing:2px;}
+.hstats{display:flex;gap:14px;}
+.hs{display:flex;align-items:center;gap:4px;font-size:14px;font-weight:700;}
+.hs .ic{font-size:17px;}
+.hctrl{display:flex;gap:7px;}
+.cbtn{background:rgba(255,255,255,.12);border:1.5px solid rgba(255,255,255,.25);color:#fff;padding:5px 11px;border-radius:7px;cursor:pointer;font-size:12px;font-weight:700;font-family:'Work Sans',sans-serif;transition:all .15s;}
+.cbtn:hover{background:rgba(255,255,255,.22);}
+.cbtn.on{background:var(--gold);color:var(--dark);border-color:var(--gold);}
+
+/* pts bar */
+.pbar-wrap{background:#1e293b;padding:7px 18px;display:flex;align-items:center;gap:10px;flex-shrink:0;}
+.pbar-track{flex:1;height:13px;background:#334155;border-radius:7px;overflow:hidden;}
+.pbar-fill{height:100%;background:linear-gradient(90deg,var(--gold),#f97316);border-radius:7px;transition:width .5s ease;position:relative;overflow:hidden;}
+.pbar-fill::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.28),transparent);animation:shim 1.5s infinite;}
+@keyframes shim{0%{transform:translateX(-100%);}100%{transform:translateX(100%);}}
+.plbl{color:#fff;font-size:12px;font-weight:700;white-space:nowrap;}
+.rush-bar{background:linear-gradient(90deg,#dc2626,#991b1b);color:#fff;text-align:center;padding:6px;font-size:12px;font-weight:700;animation:rp .9s ease infinite;flex-shrink:0;}
+@keyframes rp{0%,100%{opacity:1;}50%{opacity:.65;}}
+
+/* GAME BODY */
+#sg{background:#e8edf5;}
+.gbody{display:grid;grid-template-columns:220px 1fr;flex:1;min-height:0;}
+
+/* QUEUE */
+.qpanel{background:#dde3ed;padding:14px;overflow-y:auto;}
+.qpanel h3{font-size:12px;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:1px;margin-bottom:10px;}
+.qlist{display:flex;flex-direction:column;gap:7px;}
+.qcard{background:#fff;border-radius:9px;padding:9px 11px;display:flex;align-items:center;gap:9px;box-shadow:0 2px 5px rgba(0,0,0,.08);transition:all .4s;}
+.qcard.bye{opacity:0;transform:translateX(-50px);}
+.qemo{font-size:30px;flex-shrink:0;transition:all .3s;}
+.qinfo{flex:1;min-width:0;}
+.qname{font-weight:700;font-size:13px;color:var(--dark);}
+.qtype{font-size:10px;color:#64748b;margin-top:1px;}
+.qtbar{width:100%;height:5px;background:#e2e8f0;border-radius:3px;margin-top:4px;overflow:hidden;}
+.qtfill{height:100%;border-radius:3px;transition:width .8s linear,background .4s;}
+
+/* PLAY AREA */
+.play{display:flex;flex-direction:column;background:#fff;border-left:3px solid var(--border);}
+
+/* customer strip */
+.cstrip{background:linear-gradient(135deg,#1a5490,#1e40af);color:#fff;padding:14px 18px;display:flex;align-items:center;gap:16px;flex-shrink:0;min-height:115px;}
+.cstrip-emo{font-size:64px;flex-shrink:0;transition:all .3s;filter:drop-shadow(2px 2px 4px rgba(0,0,0,.3));}
+.cstrip-info{flex:1;}
+.cstrip-name{font-weight:800;font-size:19px;}
+.cstrip-type{font-size:12px;opacity:.75;margin-bottom:5px;}
+.cstrip-dlg{background:rgba(255,255,255,.15);border:1.5px solid rgba(255,255,255,.25);border-radius:9px;padding:8px 13px;font-size:14px;line-height:1.55;min-height:42px;font-style:italic;}
+.svcbar{display:flex;align-items:center;gap:8px;margin-top:7px;}
+.svcbar-track{flex:1;height:7px;background:rgba(255,255,255,.18);border-radius:4px;overflow:hidden;}
+.svcbar-fill{height:100%;border-radius:4px;transition:width .4s,background .4s;}
+.svcbar-lbl{font-size:11px;font-weight:700;white-space:nowrap;}
+
+/* phase label */
+.phase-lbl{background:#f8fafc;border-bottom:2px solid var(--border);padding:7px 18px;display:flex;justify-content:space-between;align-items:center;flex-shrink:0;}
+.phase-lbl span{font-size:12px;font-weight:700;color:var(--mid);text-transform:uppercase;letter-spacing:.5px;}
+.phase-pill{background:var(--primary);color:#fff;font-size:11px;font-weight:700;padding:3px 10px;border-radius:12px;}
+
+/* BUTTON GRID — 3 cols, shuffled */
+.btn-grid{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:14px;background:#f1f5f9;align-content:start;}
+.abtn{position:relative;border:2px solid #cbd5e1;border-radius:12px;font-family:'Work Sans',sans-serif;font-weight:700;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:14px 8px;background:#fff;color:var(--dark);box-shadow:0 2px 6px rgba(0,0,0,.08);transition:transform .15s,box-shadow .15s,border-color .15s,background .15s;overflow:hidden;min-height:80px;}
+.abtn:hover:not(:disabled){transform:translateY(-3px) scale(1.02);box-shadow:0 6px 14px rgba(0,0,0,.14);border-color:#94a3b8;background:#f8fafc;}
+.abtn:active:not(:disabled){transform:scale(.96);}
+.abtn:disabled{opacity:.35;cursor:not-allowed;transform:none;}
+.abtn .ai{font-size:26px;}
+.abtn .al{font-size:11px;text-align:center;line-height:1.3;color:#374151;}
+.abtn .timer-ring{position:absolute;top:5px;right:6px;font-size:11px;font-weight:800;background:#1e293b;color:#fff;border-radius:50%;width:20px;height:20px;display:flex;align-items:center;justify-content:center;}
+.abtn.expiring{animation:expblink .35s ease infinite;}
+@keyframes expblink{0%,100%{border-color:#ef4444;}50%{border-color:#fca5a5;background:#fef2f2;}}
+.abtn.correct-flash{background:#dcfce7!important;border-color:#16a34a!important;}
+.abtn.wrong-flash{background:#fee2e2!important;border-color:#dc2626!important;}
+@keyframes shake{0%,100%{transform:translateX(0);}25%{transform:translateX(-6px);}75%{transform:translateX(6px);}}
+.shake{animation:shake .3s ease;}
+@keyframes bounce{0%,100%{transform:scale(1);}30%{transform:scale(1.35);}60%{transform:scale(.9);}}
+.bounce{animation:bounce .4s ease;}
+@keyframes wobble{0%,100%{transform:rotate(0);}25%{transform:rotate(-8deg);}75%{transform:rotate(8deg);}}
+.wobble{animation:wobble .35s ease;}
+
+/* persistent */
+.persist{padding:9px 14px;background:#0f172a;display:grid;grid-template-columns:1fr 1fr;gap:8px;flex-shrink:0;}
+.rev-btn{padding:12px 8px;border:none;border-radius:10px;font-weight:800;cursor:pointer;font-family:'Work Sans',sans-serif;font-size:13px;background:linear-gradient(135deg,#f7b32b,#d97706);color:var(--dark);box-shadow:0 2px 8px rgba(247,179,43,.4);transition:all .18s;text-transform:uppercase;letter-spacing:.5px;}
+.rev-btn:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 4px 14px rgba(247,179,43,.55);}
+.rev-btn:disabled{opacity:.35;cursor:not-allowed;transform:none;}
+.bye-btn{padding:12px 8px;border:none;border-radius:10px;font-weight:800;cursor:pointer;font-family:'Work Sans',sans-serif;font-size:13px;background:linear-gradient(135deg,#22c55e,#15803d);color:#fff;transition:all .18s;text-transform:uppercase;letter-spacing:.5px;}
+.bye-btn:hover:not(:disabled){transform:translateY(-2px);}
+.bye-btn:disabled{opacity:.35;cursor:not-allowed;}
+
+/* combo */
+.combo-strip{background:var(--dark);color:#fff;padding:6px 16px;display:flex;justify-content:space-between;align-items:center;flex-shrink:0;}
+.cstars{font-size:16px;letter-spacing:2px;}
+.clbl{font-size:11px;font-weight:600;opacity:.75;}
+.fever-strip{background:linear-gradient(90deg,#ff6b6b,#ffd93d,#6bcf7f,#4ecdc4)!important;background-size:300% 100%!important;animation:fbg 1s linear infinite!important;color:#000!important;font-weight:800!important;}
+@keyframes fbg{0%{background-position:0 50%;}100%{background-position:100% 50%;}}
+
+/* SCRIPT MODAL */
+.smodal{position:fixed;inset:0;background:rgba(0,0,0,.72);display:none;align-items:center;justify-content:center;z-index:9000;padding:16px;}
+.smodal.on{display:flex;animation:fdin .22s;}
+@keyframes fdin{from{opacity:0;}to{opacity:1;}}
+.smod-box{background:#fff;border-radius:18px;padding:26px;max-width:520px;width:100%;box-shadow:0 16px 50px rgba(0,0,0,.35);animation:sup .22s;}
+@keyframes sup{from{transform:translateY(30px);opacity:0;}to{transform:translateY(0);opacity:1;}}
+.smod-box h3{font-family:'Bebas Neue',cursive;font-size:26px;color:var(--dark);margin-bottom:3px;}
+.smod-box .smood{font-size:13px;color:#64748b;margin-bottom:14px;}
+.sopt{border:2px solid var(--border);border-radius:11px;padding:13px 15px;margin-bottom:9px;cursor:pointer;transition:all .18s;background:#fff;}
+.sopt:hover{border-color:var(--primary);background:#f0f9ff;transform:translateX(4px);}
+.sopt .slbl{font-weight:700;font-size:11px;color:var(--primary);margin-bottom:4px;text-transform:uppercase;letter-spacing:.5px;}
+.sopt .stxt{font-size:14px;color:#374151;line-height:1.55;}
+
+/* REVENUE POPUP */
+.rpop{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;z-index:9100;padding:16px;}
+.rpop.on{display:flex;animation:fdin .22s;}
+.rpop-box{background:#fff;border-radius:18px;padding:30px 36px;text-align:center;max-width:380px;width:100%;box-shadow:0 16px 50px rgba(0,0,0,.35);animation:sup .22s;}
+.rpop-stars{font-size:42px;margin-bottom:6px;}
+.rpop-title{font-family:'Bebas Neue',cursive;font-size:30px;margin-bottom:3px;}
+.rpop-svc{font-size:14px;color:#64748b;margin-bottom:14px;}
+.rpop-rows{display:flex;flex-direction:column;gap:7px;margin-bottom:16px;}
+.rpop-row{display:flex;justify-content:space-between;padding:8px 12px;background:#f8fafc;border-radius:7px;font-size:14px;font-weight:600;}
+.rpop-row span:last-child{font-weight:800;}
+.rpop-total{display:flex;justify-content:space-between;padding:11px 12px;background:var(--primary);border-radius:8px;color:#fff;font-size:15px;font-weight:700;margin-bottom:16px;}
+
+/* NEWSPAPER */
+#snp{background:#f5f1e8;align-items:center;padding:20px 14px;gap:16px;}
+.np{max-width:700px;width:100%;background:#fffef8;border:3px solid #8b7355;box-shadow:0 6px 22px rgba(0,0,0,.18);}
+.nphd{background:var(--dark);color:#fff;padding:13px;text-align:center;border-bottom:3px solid #8b7355;}
+.nptitle{font-family:'Bebas Neue',cursive;font-size:46px;letter-spacing:4px;}
+.npdate{font-size:11px;opacity:.65;font-family:monospace;}
+.npbody{padding:18px;}
+.nphl{font-family:'Bebas Neue',cursive;font-size:30px;line-height:1.2;border-bottom:2px solid var(--dark);padding-bottom:9px;margin-bottom:14px;}
+.npgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;background:#f8f5ee;padding:13px;border:2px solid #ddd;margin:12px 0;}
+.ngi{text-align:center;}
+.ngv{font-size:24px;font-weight:700;color:var(--primary);}
+.ngl{font-size:10px;color:#64748b;margin-top:2px;}
+.npsec{margin:10px 0;padding:11px 13px;border-left:4px solid var(--primary);background:#f0f4f8;font-size:13px;line-height:1.75;}
+.npsec.warn{border-left-color:var(--red);background:#fef2f2;}
+.npsec.good{border-left-color:var(--green);background:#f0fdf4;}
+.npsec h4{font-size:13px;font-weight:700;margin-bottom:4px;}
+.npvs{display:flex;gap:14px;padding:11px;background:#f8f5ee;border:2px solid #ddd;margin:10px 0;align-items:center;}
+.npside{flex:1;text-align:center;}
+.npside h4{font-size:11px;font-weight:700;color:#64748b;margin-bottom:4px;}
+.npbig{font-size:24px;font-weight:700;}
+
+/* WIN/OPP cards */
+.wo-section{margin:12px 0;}
+.wo-section h4{font-family:'Bebas Neue',cursive;font-size:20px;letter-spacing:1px;margin-bottom:8px;padding-bottom:4px;border-bottom:2px solid;}
+.wo-section.wins h4{color:var(--green);border-color:var(--green);}
+.wo-section.opps h4{color:var(--red);border-color:var(--red);}
+.wo-card{padding:10px 13px;border-radius:8px;margin-bottom:7px;font-size:13px;line-height:1.65;}
+.wo-card.win{background:#f0fdf4;border:1.5px solid #bbf7d0;}
+.wo-card.opp{background:#fef2f2;border:1.5px solid #fecaca;}
+.wo-card .wo-title{font-weight:700;margin-bottom:3px;}
+.wo-card .wo-why{color:#64748b;font-size:12px;font-style:italic;}
+
+/* RESULTS */
+#sres{align-items:center;justify-content:flex-start;padding:36px 28px;overflow-y:auto;}
+.res-ico{font-size:80px;margin-bottom:10px;text-align:center;}
+.res-title{font-family:'Bebas Neue',cursive;font-size:52px;margin-bottom:6px;text-align:center;}
+.res-sub{font-size:16px;color:#64748b;margin-bottom:20px;text-align:center;}
+.res-card{background:#f8fafc;border-radius:14px;padding:20px;max-width:620px;width:100%;border:2px solid var(--border);margin:0 auto 18px;}
+.resgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0;}
+.rgi{text-align:center;padding:11px;background:#fff;border-radius:9px;border:2px solid var(--border);}
+.rgv{font-size:28px;font-weight:800;font-family:'Bebas Neue',cursive;}
+.rgl{font-size:11px;color:#64748b;margin-top:3px;}
+.res-wo{max-width:620px;width:100%;margin:0 auto;}
+
+/* TOAST */
+.toast{position:fixed;top:16px;right:16px;background:#fff;padding:11px 16px;border-radius:9px;box-shadow:0 6px 20px rgba(0,0,0,.18);z-index:9999;font-weight:600;font-size:13px;display:none;border-left:5px solid #ccc;max-width:260px;animation:tin .22s;}
+@keyframes tin{from{transform:translateX(260px);opacity:0;}to{transform:translateX(0);opacity:1;}}
+.tg{border-left-color:var(--green);}
+.tr{border-left-color:var(--red);}
+.ti{border-left-color:var(--primary);}
+
+/* DAY BANNER */
+.dbnr{position:fixed;inset:0;background:rgba(0,0,0,.84);display:none;align-items:center;justify-content:center;z-index:9950;}
+.dbnr.on{display:flex;}
+.dbi{text-align:center;color:#fff;}
+.dbi p{font-size:16px;opacity:.75;margin-bottom:4px;}
+.dbi h2{font-family:'Bebas Neue',cursive;font-size:76px;letter-spacing:4px;}
+.dbi .ds{font-size:16px;opacity:.65;margin-top:4px;}
+
+/* PAUSE */
+.povl{position:fixed;inset:0;background:rgba(10,20,40,.9);display:none;align-items:center;justify-content:center;z-index:9940;}
+.povl.on{display:flex;}
+.pbox{text-align:center;color:#fff;}
+.pbox h2{font-family:'Bebas Neue',cursive;font-size:68px;letter-spacing:4px;margin-bottom:8px;}
+.pbox p{font-size:16px;opacity:.7;margin-bottom:26px;}
+
+.no-cust-play{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;color:#94a3b8;font-size:14px;text-align:center;gap:8px;padding:30px;grid-column:1/-1;}
+
+@media(max-width:700px){
+  .gbody{grid-template-columns:1fr;}
+  .qpanel{max-height:160px;}
+  .npgrid{grid-template-columns:repeat(2,1fr);}
+  #sw h1{font-size:48px;}
+  .btn-grid{grid-template-columns:repeat(2,1fr);}
+}
+</style>
+</head>
+<body>
+<div class="flash" id="flashOvl"></div>
+<div class="wrap">
+
+<!-- WELCOME -->
+<div class="scr on" id="sw">
+  <h1>THE 1 STOP DAILY</h1>
+  <p class="sub">Google Review Tycoon</p>
+  <div class="wbox">
+    <h2>Your Mission</h2>
+    <ul>
+      <li>Earn <strong>7,500 points</strong> in 7 days</li>
+      <li><strong>Listen to the customer</strong> — they tell you what to do</li>
+      <li>Ask for reviews at the <strong>perfect moment</strong></li>
+      <li>Keep the line moving — every walkout hurts!</li>
+    </ul>
+  </div>
+  <p style="max-width:500px;opacity:.8;font-size:14px;line-height:1.7;">Read what the customer says. Pick the right button before the timer expires. Wrong choice or too slow = penalty. Great service = better reviews = more points.</p>
+  <button class="btn" onclick="startGame()">🚗 Start Day 1</button>
+</div>
+
+<!-- GAME -->
+<div class="scr" id="sg">
+  <div class="ghdr">
+    <div class="ghdr-l">
+      <h2>📅 DAY <span id="hDay">1</span></h2>
+      <div class="hstats">
+        <div class="hs"><span class="ic">⭐</span><span id="hRat">4.5</span></div>
+        <div class="hs"><span class="ic">📊</span><span id="hRev">0</span></div>
+        <div class="hs"><span class="ic">🏆</span><span id="hPts">0</span>pts</div>
+        <div class="hs"><span class="ic">😤</span><span id="hLost">0</span>lost</div>
+      </div>
+    </div>
+    <div class="hctrl">
+      <button class="cbtn" id="pauseBtn" onclick="togglePause()">⏸ Pause</button>
+      <button class="cbtn" id="muteBtn" onclick="toggleMute()">🔊 Sound</button>
+    </div>
+  </div>
+  <div class="pbar-wrap">
+    <div class="plbl">🏆 <span id="ptsNum">0</span> / 7,500</div>
+    <div class="pbar-track"><div class="pbar-fill" id="pBar" style="width:0%"></div></div>
+    <div class="plbl" id="dlbl">Day 1/7</div>
+  </div>
+  <div id="rushBar" class="rush-bar" style="display:none">🚨 SYSTEM OUTAGE YESTERDAY — HEAVY VOLUME TODAY! 🚨</div>
+  <div class="gbody">
+    <div class="qpanel">
+      <h3>⏳ Waiting (<span id="qCnt">0</span>)</h3>
+      <div class="qlist" id="qList"></div>
+    </div>
+    <div class="play">
+      <div class="cstrip" id="cStrip">
+        <div style="color:rgba(255,255,255,.6);text-align:center;flex:1;font-size:14px;">🏪 Waiting for first customer...</div>
+      </div>
+      <div class="phase-lbl">
+        <span id="phaseTxt">Ready</span>
+        <span class="phase-pill" id="phasePill">Day Start</span>
+      </div>
+      <div class="btn-grid" id="btnGrid">
+        <div class="no-cust-play">Loading customers...</div>
+      </div>
+      <div class="persist">
+        <button class="rev-btn" id="revBtn" onclick="doReview()" disabled>⭐ Ask for Google Review</button>
+        <button class="bye-btn" id="byeBtn" onclick="doGoodbye()" disabled>✅ Thank & Invite Back</button>
+      </div>
+    </div>
+  </div>
+  <div class="combo-strip" id="combStrip">
+    <div class="cstars" id="cStars">☆☆☆☆☆</div>
+    <div class="clbl" id="cLbl">Build your streak!</div>
+    <div style="font-size:11px;font-weight:600;opacity:.6;">Day <span id="cDay">1</span>/7</div>
+  </div>
+</div>
+
+<!-- NEWSPAPER -->
+<div class="scr" id="snp">
+  <div class="np">
+    <div class="nphd"><div class="nptitle">THE 1 STOP DAILY</div><div class="npdate" id="npDate">Day 1 Recap</div></div>
+    <div class="npbody" id="npBody"></div>
+  </div>
+  <button class="btn" id="npBtn" onclick="continueDay()" style="margin-top:16px;">Continue →</button>
+</div>
+
+<!-- RESULTS -->
+<div class="scr" id="sres"></div>
+
+</div><!-- wrap -->
+
+<!-- SCRIPT MODAL -->
+<div class="smodal" id="sMod">
+  <div class="smod-box" id="sModBox"></div>
+</div>
+
+<!-- REVENUE POPUP -->
+<div class="rpop" id="rPop">
+  <div class="rpop-box" id="rPopBox"></div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- DAY BANNER -->
+<div class="dbnr" id="dBnr">
+  <div class="dbi"><p>GET READY</p><h2 id="bnrDay">DAY 1</h2><p class="ds" id="bnrSub">Doors are open!</p></div>
+</div>
+
+<!-- PAUSE -->
+<div class="povl" id="pOvl">
+  <div class="pbox"><h2>PAUSED</h2><p>All timers frozen.</p><button class="btn" onclick="togglePause()">▶ Resume</button></div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════
+//  AUDIO (no background music)
+// ═══════════════════════════════════════════
+const AC=new(window.AudioContext||window.webkitAudioContext)();
+let muted=false,paused=false;
+document.addEventListener('click',()=>AC.resume(),{once:true});
+function p(fn){if(!muted)fn();}
+function ding(){p(()=>{const o=AC.createOscillator(),g=AC.createGain();o.connect(g);g.connect(AC.destination);o.frequency.setValueAtTime(880,AC.currentTime);o.frequency.exponentialRampToValueAtTime(1320,AC.currentTime+.12);g.gain.setValueAtTime(.3,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+.5);o.start();o.stop(AC.currentTime+.5);});}
+function bigDing(){p(()=>{[660,880,1100].forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.connect(g);g.connect(AC.destination);o.frequency.value=f;g.gain.setValueAtTime(.25,AC.currentTime+i*.08);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+i*.08+.35);o.start(AC.currentTime+i*.08);o.stop(AC.currentTime+i*.08+.35);});});}
+function bum(){p(()=>{const o=AC.createOscillator(),g=AC.createGain();o.connect(g);g.connect(AC.destination);o.type='sawtooth';o.frequency.setValueAtTime(260,AC.currentTime);o.frequency.exponentialRampToValueAtTime(70,AC.currentTime+.45);g.gain.setValueAtTime(.26,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+.5);o.start();o.stop(AC.currentTime+.5);});}
+function thud(){p(()=>{const o=AC.createOscillator(),g=AC.createGain();o.connect(g);g.connect(AC.destination);o.type='square';o.frequency.setValueAtTime(120,AC.currentTime);o.frequency.exponentialRampToValueAtTime(40,AC.currentTime+.2);g.gain.setValueAtTime(.32,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+.25);o.start();o.stop(AC.currentTime+.25);});}
+function alm(){p(()=>{const o=AC.createOscillator(),g=AC.createGain();o.connect(g);g.connect(AC.destination);o.type='square';o.frequency.value=500;g.gain.setValueAtTime(.1,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+.15);o.start();o.stop(AC.currentTime+.15);});}
+function fanfare(){p(()=>{[523,659,784,1047].forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.connect(g);g.connect(AC.destination);o.frequency.value=f;g.gain.setValueAtTime(.2,AC.currentTime+i*.1);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+i*.1+.3);o.start(AC.currentTime+i*.1);o.stop(AC.currentTime+i*.1+.3);});});}
+function toggleMute(){muted=!muted;const b=document.getElementById('muteBtn');b.textContent=muted?'🔇 Muted':'🔊 Sound';b.classList.toggle('on',muted);}
+function togglePause(){paused=!paused;const b=document.getElementById('pauseBtn'),o=document.getElementById('pOvl');b.textContent=paused?'▶ Resume':'⏸ Pause';b.classList.toggle('on',paused);o.classList.toggle('on',paused);}
+
+// ═══════════════════════════════════════════
+//  VISUAL FEEDBACK
+// ═══════════════════════════════════════════
+function flash(type){const f=document.getElementById('flashOvl');f.className='flash '+type+' show';setTimeout(()=>f.classList.remove('show'),200);}
+function floatScore(pts,x,y){const d=document.createElement('div');d.className='fscore';d.textContent=(pts>0?'+':'')+pts;d.style.cssText=`left:${x}px;top:${y}px;color:${pts>0?'#16a34a':'#dc2626'};`;document.body.appendChild(d);requestAnimationFrame(()=>d.classList.add('show'));setTimeout(()=>d.remove(),800);}
+function bounceEmo(){const e=document.getElementById('acEmo');if(e){e.classList.remove('bounce','wobble');void e.offsetWidth;e.classList.add('bounce');}}
+function wobbleEmo(){const e=document.getElementById('acEmo');if(e){e.classList.remove('bounce','wobble');void e.offsetWidth;e.classList.add('wobble');}}
+
+// ═══════════════════════════════════════════
+//  DATA
+// ═══════════════════════════════════════════
+const NAMES=['Sarah','Michael','Jessica','David','Maria','James','Lisa','Robert','Amanda','Chris','Emma','Daniel','Ashley','Ryan','Nicole','Kevin','Brittany','Marcus'];
+const SVCS=['Registration Renewal','Title Transfer','New Registration','VIN Verification','Duplicate Title','Out-of-State Transfer','Plate Renewal','Lien Release'];
+const PERSONALITIES=['friendly','rushed','skeptical','chatty'];
+
+// 3 options per phase: 1 correct + 2 wrong. Correct position shuffles.
+const PHASES_DATA={
+  greet:{
+    label:'Phase 1: Greet',
+    rounds:[
+      {dlg:'"Hi! I need to renew my registration — first time here!"',
+       correct:{ico:'👋',lbl:'Greet by Name'},
+       wrong:[{ico:'😑',lbl:'Keep typing'},{ico:'📱',lbl:'Check phone'}]},
+      {dlg:'"Good morning! Someone said this is faster than the DMV?"',
+       correct:{ico:'👋',lbl:'Welcome Warmly'},
+       wrong:[{ico:'🤷',lbl:'Shrug it off'},{ico:'😬',lbl:'Seem unsure'}]},
+      {dlg:'"Hey there — I have an appointment... I think?"',
+       correct:{ico:'👋',lbl:'Greet by Name'},
+       wrong:[{ico:'😐',lbl:'Keep typing'},{ico:'⚡',lbl:'Wave vaguely'}]},
+      {dlg:'"Excuse me — am I in the right place for a title transfer?"',
+       correct:{ico:'😊',lbl:'Greet & Confirm'},
+       wrong:[{ico:'🤦',lbl:'Look confused'},{ico:'📱',lbl:'Check phone'}]},
+    ]
+  },
+  clarify:{
+    label:'Phase 2: Clarify',
+    rounds:[
+      {dlg:'"I need a title transfer... I think? My dad gave me his car."',
+       correct:{ico:'❓',lbl:'Ask Clarifying Q'},
+       wrong:[{ico:'⚡',lbl:'Just process it'},{ico:'🤷',lbl:'Guess and go'}]},
+      {dlg:'"I need new plates but I\'m not sure what paperwork I need."',
+       correct:{ico:'❓',lbl:'Clarify the Details'},
+       wrong:[{ico:'😶',lbl:'Say nothing'},{ico:'⚡',lbl:'Skip ahead'}]},
+      {dlg:'"Someone told me I need a VIN check but I have the title?"',
+       correct:{ico:'❓',lbl:'Ask Smart Question'},
+       wrong:[{ico:'😤',lbl:'Disagree loudly'},{ico:'⚡',lbl:'Rush through'}]},
+      {dlg:'"I\'m not sure if this is a renewal or a new registration."',
+       correct:{ico:'❓',lbl:'Clarify & Confirm'},
+       wrong:[{ico:'🤷',lbl:'Say "probably fine"'},{ico:'😑',lbl:'Start typing anyway'}]},
+    ]
+  },
+  docs:{
+    label:'Phase 3: Collect Documents',
+    rounds:[
+      {dlg:'"Okay so I have my license and insurance — is that everything?"',
+       correct:{ico:'📋',lbl:'Confirm & Collect'},
+       wrong:[{ico:'😬',lbl:'Seem unsure'},{ico:'⚡',lbl:'Just start typing'}]},
+      {dlg:'"I brought everything I could find — here\'s a whole folder!"',
+       correct:{ico:'📋',lbl:'Review Documents'},
+       wrong:[{ico:'😩',lbl:'Look overwhelmed'},{ico:'⚡',lbl:'Rush through pile'}]},
+      {dlg:'"Wait — do I need my insurance card or just the number?"',
+       correct:{ico:'📋',lbl:'Answer & Collect'},
+       wrong:[{ico:'🤷',lbl:'Say "either one"'},{ico:'😑',lbl:'Ignore question'}]},
+      {dlg:'"I think I have everything but let me double-check my purse..."',
+       correct:{ico:'📋',lbl:'Help Them Organize'},
+       wrong:[{ico:'😤',lbl:'Rush them along'},{ico:'📱',lbl:'Check your phone'}]},
+    ]
+  },
+  convo:{
+    label:'Phase 4: Build Rapport',
+    rounds:[
+      {dlg:'"Oh wow — this is SO much easier than the DMV. I waited 3 hours last time!"',
+       correct:{ico:'😄',lbl:'Agree & Connect'},
+       wrong:[{ico:'💀',lbl:'Share bad news'},{ico:'😶',lbl:'Say nothing'}]},
+      {dlg:'"I just got this car last week — a 2023 Civic! I\'m so excited!"',
+       correct:{ico:'🚗',lbl:'Ask About the Car'},
+       wrong:[{ico:'😑',lbl:'Stay silent'},{ico:'😤',lbl:'Rush them'}]},
+      {dlg:'"Beautiful weather today, right? Almost didn\'t want to come inside!"',
+       correct:{ico:'☀️',lbl:'Chat About Weather'},
+       wrong:[{ico:'😑',lbl:'Ignore comment'},{ico:'📱',lbl:'Check your phone'}]},
+      {dlg:'"I\'m in a bit of a rush — my lunch break is almost over."',
+       correct:{ico:'⚡',lbl:'Acknowledge & Speed Up'},
+       wrong:[{ico:'💬',lbl:'Tell long story'},{ico:'😑',lbl:'Ignore urgency'}]},
+      {dlg:'"You all really know what you\'re doing — I\'ve been here three times!"',
+       correct:{ico:'🙏',lbl:'Thank & Build Loyalty'},
+       wrong:[{ico:'🤷',lbl:'Brush it off'},{ico:'💀',lbl:'Complain about work'}]},
+    ]
+  }
+};
+
+const REVIEW_SCRIPTS=[
+  {id:'tap',txt:'"We\'re almost done — tap your phone here to leave a quick Google review! Takes 30 seconds."',mood_bonus:{friendly:0.1,rushed:0.15,skeptical:-0.05,chatty:0.05}},
+  {id:'name',txt:'"So my manager knows I treated you well, tap here and mention my name in the Google review!"',mood_bonus:{friendly:0.15,rushed:-0.05,skeptical:0.05,chatty:0.12}},
+  {id:'qr',txt:'"Scan this QR code — it takes you straight to our Google review page. Your experience matters!"',mood_bonus:{friendly:0.05,rushed:0.1,skeptical:0.12,chatty:0.05}},
+  {id:'share',txt:'"Before you head out — would you share your experience on Google? People searching for this need to hear it!"',mood_bonus:{friendly:0.1,rushed:-0.08,skeptical:0.06,chatty:0.15}},
+];
+
+// ═══════════════════════════════════════════
+//  GAME STATE
+// ═══════════════════════════════════════════
+const G={
+  day:1,points:0,totalRevenue:0,
+  totalReviews:0,rating:4.5,combo:0,
+  fever:false,lostToday:0,lostTotal:0,
+  badToday:0,reviewsToday:0,
+  revenueToday:0,pointsToday:0,
+  tooEarlyToday:0,badInteractionsToday:0,
+  wrongScriptToday:0,comboBreaksToday:0,
+  competitor:{reviews:45,rating:4.2},
+  history:[],queue:[],cur:null,
+  phase:0,svcQ:50,
+  reviewDone:false,phaseIdx:0,
+  rushDay:false,
+  patiInt:null,btnTimers:[],
+  // cumulative tracking
+  totalLost:0,totalTooEarly:0,totalBadInt:0,totalWrongScript:0,
+  totalPerfectPhases:0,totalBadReviews:0,
+};
+const WIN=7500;
+const PHASE_ORDER=['greet','clarify','docs','convo'];
+
+// ═══════════════════════════════════════════
+//  CUSTOMER COUNT — based on rating
+// ═══════════════════════════════════════════
+function custCount(){
+  const r=G.rating;
+  const base=r>=4.8?10:r>=4.5?7:r>=4.0?5:r>=3.5?3:2;
+  const bonus=G.rushDay?4:0;
+  return base+bonus+Math.floor(Math.random()*2);
+}
+
+function mkCust(){
+  // Slower drain: 90-120 patience, drains 1/sec normal, 2/sec rush
+  const maxP=G.rushDay?65+Math.floor(Math.random()*20):90+Math.floor(Math.random()*30);
+  return{id:Date.now()+Math.random(),name:NAMES[Math.floor(Math.random()*NAMES.length)],svc:SVCS[Math.floor(Math.random()*SVCS.length)],personality:PERSONALITIES[Math.floor(Math.random()*PERSONALITIES.length)],patience:maxP,maxP,mood:'happy'};
+}
+
+function getMood(p,m){const r=p/m;if(r>.75)return'happy';if(r>.5)return'neutral';if(r>.3)return'annoyed';if(r>.12)return'angry';return'furious';}
+const EMO={happy:'😊',neutral:'😐',annoyed:'😤',angry:'😠',furious:'😡'};
+
+// ═══════════════════════════════════════════
+//  SCREEN
+// ═══════════════════════════════════════════
+function show(id){document.querySelectorAll('.scr').forEach(s=>s.classList.remove('on'));document.getElementById(id).classList.add('on');}
+
+// ═══════════════════════════════════════════
+//  START
+// ═══════════════════════════════════════════
+function startGame(){show('sg');beginDay(1);}
+
+function beginDay(d){
+  G.day=d;G.lostToday=0;G.badToday=0;G.reviewsToday=0;
+  G.revenueToday=0;G.pointsToday=0;
+  G.tooEarlyToday=0;G.badInteractionsToday=0;
+  G.wrongScriptToday=0;G.comboBreaksToday=0;
+  G.queue=[];G.cur=null;G.phase=0;G.svcQ=50;
+  G.reviewDone=false;G.phaseIdx=0;G.rushDay=(d===4);
+  clearBtnTimers();
+
+  for(let i=0;i<custCount();i++) G.queue.push(mkCust());
+
+  document.getElementById('hDay').textContent=d;
+  document.getElementById('cDay').textContent=d;
+  document.getElementById('dlbl').textContent=`Day ${d}/7`;
+  document.getElementById('rushBar').style.display=G.rushDay?'block':'none';
+  updateHUD();renderQ();
+  showBanner(d,()=>{startPati();callNext();});
+}
+
+function showBanner(d,cb){
+  const b=document.getElementById('dBnr');
+  document.getElementById('bnrDay').textContent='DAY '+d;
+  document.getElementById('bnrSub').textContent=G.rushDay?'🔥 RUSH DAY — System was down yesterday!':'Doors are open — let\'s go!';
+  b.classList.add('on');
+  setTimeout(()=>{b.classList.remove('on');if(cb)cb();},1600);
+}
+
+// ═══════════════════════════════════════════
+//  PATIENCE — slower drain
+// ═══════════════════════════════════════════
+function startPati(){
+  clearInterval(G.patiInt);
+  G.patiInt=setInterval(()=>{
+    if(paused)return;
+    const outs=[];
+    G.queue.forEach(c=>{
+      c.patience=Math.max(0,c.patience-(G.rushDay?2:1));
+      c.mood=getMood(c.patience,c.maxP);
+      if(c.patience<=0)outs.push(c);
+    });
+    outs.forEach(c=>walkOut(c));
+    if(G.queue.some(c=>c.patience/c.maxP<0.15))alm();
+    renderQ();
+  },1000);
+}
+
+function walkOut(c){
+  G.queue=G.queue.filter(x=>x.id!==c.id);
+  G.lostToday++;G.lostTotal++;G.totalLost++;
+  bum();flash('bad');
+  if(Math.random()<0.2){
+    G.badToday++;G.totalBadReviews++;
+    G.rating=Math.max(1.0,G.rating-.1);
+    toast('😡 Walked out and left a BAD review!','tr');
+  }else toast('💨 Customer walked out!','tr');
+  updateHUD();renderQ();
+}
+
+// ═══════════════════════════════════════════
+//  QUEUE RENDER
+// ═══════════════════════════════════════════
+function renderQ(){
+  const l=document.getElementById('qList');
+  document.getElementById('qCnt').textContent=G.queue.length;
+  l.innerHTML='';
+  G.queue.slice(0,9).forEach(c=>{
+    const pct=(c.patience/c.maxP)*100;
+    const col=pct>55?'#22c55e':pct>28?'#f7b32b':'#ef4444';
+    const d=document.createElement('div');
+    d.className='qcard';
+    d.innerHTML=`<div class="qemo">${EMO[c.mood]}</div>
+      <div class="qinfo">
+        <div class="qname">${c.name}</div>
+        <div class="qtype">${c.svc}</div>
+        <div class="qtbar"><div class="qtfill" style="width:${pct}%;background:${col}"></div></div>
+      </div>`;
+    l.appendChild(d);
+  });
+}
+
+// ═══════════════════════════════════════════
+//  CALL NEXT CUSTOMER
+// ═══════════════════════════════════════════
+function callNext(){
+  if(G.cur)return;
+  if(G.queue.length===0){
+    clearInterval(G.patiInt);clearBtnTimers();
+    renderEmpty();
+    setTimeout(()=>showNewspaper(),1000);
+    return;
+  }
+  G.cur=G.queue.shift();
+  G.phase=0;G.svcQ=50;G.reviewDone=false;G.phaseIdx=0;
+  renderQ();renderCust();renderPhase();
+  enablePersist(true);updateHUD();
+}
+
+function renderEmpty(){
+  document.getElementById('cStrip').innerHTML='<div style="color:rgba(255,255,255,.65);text-align:center;flex:1;font-size:14px">✅ All customers served today!</div>';
+  document.getElementById('btnGrid').innerHTML='<div class="no-cust-play">Wrapping up the day...</div>';
+  document.getElementById('phaseTxt').textContent='Done!';
+  document.getElementById('phasePill').textContent='✓';
+  enablePersist(false);
+}
+
+// ═══════════════════════════════════════════
+//  CUSTOMER DISPLAY
+// ═══════════════════════════════════════════
+function renderCust(){
+  if(!G.cur)return;
+  const c=G.cur,q=G.svcQ;
+  const qc=q>=70?'#22c55e':q>=45?'#f7b32b':'#ef4444';
+  document.getElementById('cStrip').innerHTML=`
+    <div class="cstrip-emo" id="acEmo">${EMO[c.mood]}</div>
+    <div class="cstrip-info">
+      <div class="cstrip-name">${c.name} <span style="font-size:11px;opacity:.65;font-weight:400">(${c.personality})</span></div>
+      <div class="cstrip-type">${c.svc}</div>
+      <div class="cstrip-dlg" id="acDlg">👋 Step right up!</div>
+      <div class="svcbar">
+        <div class="svcbar-track"><div id="svcFill" style="width:${q}%;background:${qc};height:100%;border-radius:4px;transition:width .4s,background .4s;"></div></div>
+        <div class="svcbar-lbl" id="svcLbl">${svcLabel(q)}</div>
+      </div>
+    </div>`;
+}
+
+function svcLabel(q){if(q>=85)return'⭐⭐⭐⭐⭐ Excellent';if(q>=70)return'⭐⭐⭐⭐ Great';if(q>=50)return'⭐⭐⭐ Good';if(q>=30)return'⭐⭐ Poor';return'⭐ Bad';}
+function updateSvc(){const q=G.svcQ,qc=q>=70?'#22c55e':q>=45?'#f7b32b':'#ef4444';const f=document.getElementById('svcFill'),l=document.getElementById('svcLbl');if(f){f.style.width=q+'%';f.style.background=qc;}if(l)l.textContent=svcLabel(q);}
+function setDlg(t){const d=document.getElementById('acDlg');if(d)d.textContent=t;}
+function updEmo(){if(!G.cur)return;const e=document.getElementById('acEmo');if(e)e.textContent=EMO[G.cur.mood]||'😊';}
+
+// ═══════════════════════════════════════════
+//  PHASE BUTTONS — 3 options, shuffled positions
+// ═══════════════════════════════════════════
+function clearBtnTimers(){G.btnTimers.forEach(t=>clearTimeout(t));G.btnTimers=[];}
+
+function renderPhase(){
+  const grid=document.getElementById('btnGrid');
+  clearBtnTimers();
+  grid.innerHTML='';
+
+  if(!G.cur||G.phase>=PHASE_ORDER.length){
+    grid.innerHTML='<div style="grid-column:1/-1;text-align:center;padding:26px;font-size:15px;color:var(--primary);font-weight:700;line-height:2;">✅ Transaction complete!<br>Now ask for a Google review,<br>then thank the customer and invite them back.</div>';
+    document.getElementById('phaseTxt').textContent='Phase 5: Close';
+    document.getElementById('phasePill').textContent='Ask for Review!';
+    return;
+  }
+
+  const phKey=PHASE_ORDER[G.phase];
+  const phData=PHASES_DATA[phKey];
+  const round=phData.rounds[Math.floor(Math.random()*phData.rounds.length)];
+
+  document.getElementById('phaseTxt').textContent=phData.label;
+  document.getElementById('phasePill').textContent=`Phase ${G.phase+1}/4`;
+  setDlg(round.dlg);
+
+  // Build 3 buttons: shuffle correct into random position
+  const pos=Math.floor(Math.random()*3);
+  const btns=[];
+  let wi=0;
+  for(let i=0;i<3;i++){
+    if(i===pos) btns.push({...round.correct,correct:true});
+    else btns.push({...round.wrong[wi++],correct:false});
+  }
+
+  // Timer 6 seconds
+  let timeLeft=6;
+
+  btns.forEach((b,i)=>{
+    const btn=document.createElement('button');
+    btn.className='abtn';
+    btn.id='abtn'+i;
+    btn.innerHTML=`<span class="ai">${b.ico}</span><span class="al">${b.lbl}</span><span class="timer-ring" id="tr${i}">${timeLeft}</span>`;
+    btn.onclick=(e)=>{
+      clearBtnTimers();
+      disableAllBtns();
+      handleClick(b.correct,e,i,b.lbl);
+    };
+    grid.appendChild(btn);
+  });
+
+  // Countdown
+  const tick=setInterval(()=>{
+    if(paused)return;
+    timeLeft--;
+    for(let i=0;i<3;i++){const tr=document.getElementById('tr'+i);if(tr)tr.textContent=timeLeft;}
+    const btnsEl=grid.querySelectorAll('.abtn');
+    if(timeLeft<=2) btnsEl.forEach(b=>b.classList.add('expiring'));
+    if(timeLeft<=0){clearInterval(tick);clearBtnTimers();disableAllBtns();timeoutPhase();}
+  },1000);
+  G.btnTimers.push(tick);
+}
+
+function disableAllBtns(){document.querySelectorAll('.abtn').forEach(b=>b.disabled=true);}
+
+function shuffle(arr){const a=[...arr];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+function handleClick(correct,e,btnIdx,label){
+  if(paused)return;
+  const x=e.clientX,y=e.clientY;
+  const btn=document.getElementById('abtn'+btnIdx);
+
+  if(correct){
+    if(btn){btn.classList.add('correct-flash');}
+    G.svcQ=Math.min(100,G.svcQ+22);
+    adjustQueue(5);
+    flash('good');bounceEmo();ding();
+    floatScore(50,x,y);
+    G.points+=50;G.pointsToday+=50;
+    G.totalPerfectPhases++;
+    toast('✅ Right call!','tg');
+    updateSvc();updateHUD();updatePBar();
+    setTimeout(()=>advPhase(),650);
+  }else{
+    if(btn){btn.classList.add('wrong-flash','shake');}
+    G.svcQ=Math.max(0,G.svcQ-20);
+    adjustQueue(-8);
+    flash('bad');wobbleEmo();thud();
+    floatScore(-25,x,y);
+    G.points=Math.max(0,G.points-25);G.pointsToday-=25;
+    G.badInteractionsToday++;G.totalBadInt++;
+    toast('❌ Wrong — customer unhappy!','tr');
+    updateSvc();updateHUD();
+    setTimeout(()=>advPhase(),750);
+  }
+  if(G.cur){G.cur.mood=getMood(G.cur.patience,G.cur.maxP);updEmo();}
+}
+
+function timeoutPhase(){
+  G.svcQ=Math.max(0,G.svcQ-15);
+  adjustQueue(-6);
+  flash('bad');wobbleEmo();thud();
+  G.badInteractionsToday++;G.totalBadInt++;
+  toast('⏰ Too slow — customer noticed!','tr');
+  updateSvc();updateHUD();
+  setTimeout(()=>advPhase(),550);
+}
+
+function advPhase(){
+  G.phaseIdx++;G.phase=G.phaseIdx;
+  if(G.phase>=PHASE_ORDER.length){renderPhase();setDlg('"Almost done — is there anything else I can help you with? 😊"');}
+  else renderPhase();
+  if(G.cur){G.cur.mood=getMood(G.cur.patience,G.cur.maxP);updEmo();}
+}
+
+function adjustQueue(d){G.queue.forEach(c=>{c.patience=Math.max(0,Math.min(c.maxP,c.patience+d));c.mood=getMood(c.patience,c.maxP);});}
+
+// ═══════════════════════════════════════════
+//  PERSISTENT BUTTONS
+// ═══════════════════════════════════════════
+function enablePersist(on){document.getElementById('revBtn').disabled=!on;document.getElementById('byeBtn').disabled=!on;}
+
+function doReview(){
+  if(!G.cur||paused)return;
+  if(G.reviewDone){setDlg('"You already asked — I\'ll leave it when I get home! 😅"');toast('Already asked this customer!','ti');return;}
+  if(G.phase<PHASE_ORDER.length){
+    const msgs=['"You haven\'t even processed my paperwork yet — why would I review you? 😒"','"Let\'s actually finish up first, then I\'ll think about it. 😐"','"I\'m still waiting to be helped here... can we do this after? 😤"'];
+    G.svcQ=Math.max(0,G.svcQ-12);
+    setDlg(msgs[Math.floor(Math.random()*msgs.length)]);
+    flash('bad');wobbleEmo();bum();
+    G.tooEarlyToday++;G.totalTooEarly++;
+    toast('❌ Too early — finish the transaction first!','tr');
+    updateSvc();return;
+  }
+  showScriptModal();
+}
+
+function showScriptModal(){
+  const c=G.cur;
+  document.getElementById('sModBox').innerHTML=`
+    <h3>⭐ Ask for the Google Review</h3>
+    <p class="smood">Customer: ${EMO[c.mood]} ${c.mood} · Type: ${c.personality}</p>
+    <p style="font-size:13px;color:#64748b;margin-bottom:13px;">Pick the script that fits this customer best.</p>
+    ${REVIEW_SCRIPTS.map((s,i)=>`
+      <div class="sopt" onclick="selectScript(${i})">
+        <div class="slbl">Option ${String.fromCharCode(65+i)}</div>
+        <div class="stxt">${s.txt}</div>
+      </div>`).join('')}
+    <button class="btn btn-red" onclick="closeScript()" style="width:100%;margin-top:6px;padding:10px">Cancel</button>`;
+  document.getElementById('sMod').classList.add('on');
+}
+function closeScript(){document.getElementById('sMod').classList.remove('on');}
+
+function selectScript(idx){
+  closeScript();
+  if(!G.cur)return;
+  G.reviewDone=true;
+  const sc=REVIEW_SCRIPTS[idx],c=G.cur,q=G.svcQ;
+  let chance=q>=80?0.88:q>=65?0.70:q>=45?0.45:0.25;
+  const bonus=sc.mood_bonus[c.personality]||0;
+
+  // Track if script was a mismatch (negative bonus)
+  if(bonus<0){G.wrongScriptToday++;G.totalWrongScript++;}
+
+  chance=Math.min(0.97,chance+bonus+(G.fever?0.15:0));
+  const ok=Math.random()<chance;
+
+  if(ok){
+    const stars=q>=80?5:q>=65?(Math.random()>.4?5:4):q>=45?(Math.random()>.5?4:3):(Math.random()>.5?3:Math.random()>.5?2:1);
+    G.cur._stars=stars;
+    G.totalReviews++;G.reviewsToday++;G.combo++;
+    if(stars>=4)G.rating=Math.min(5.0,G.rating+0.025);
+    else if(stars<=2)G.rating=Math.max(1.0,G.rating-0.05);
+    setDlg('"Absolutely! You all made this so easy — happy to leave a review! 😊⭐"');
+    flash('good');bounceEmo();bigDing();
+    toast(`⭐ Review! ${stars} star${stars>1?'s':''}!`,'tg');
+    updateCombo();
+  }else{
+    G.cur._stars=0;G.combo=0;G.comboBreaksToday++;
+    setDlg('"Thanks — I\'m actually in a rush. Maybe I\'ll do it later. 😊"');
+    flash('bad');bum();
+    toast('😐 Declined — wrong script for this customer?','tr');
+    updateCombo();
+  }
+  updateHUD();
+}
+
+function doGoodbye(){
+  if(!G.cur||paused)return;
+  if(G.phase<PHASE_ORDER.length){setDlg('"Wait — we\'re not done yet! I still need my documents! 🤔"');toast('⚠️ Complete all phases first!','ti');return;}
+  showRevPopup(G.cur._stars||0,G.cur.svc,()=>{G.cur=null;enablePersist(false);renderQ();setTimeout(()=>callNext(),300);});
+}
+
+// ═══════════════════════════════════════════
+//  REVENUE POPUP
+// ═══════════════════════════════════════════
+const SDAT={5:{pts:500,rev:45,lbl:'EXCELLENT!',col:'#16a34a'},4:{pts:350,rev:35,lbl:'GREAT!',col:'#2563eb'},3:{pts:150,rev:20,lbl:'SOLID',col:'#d97706'},2:{pts:50,rev:10,lbl:'POOR',col:'#dc2626'},1:{pts:-100,rev:5,lbl:'TERRIBLE',col:'#991b1b'},0:{pts:0,rev:8,lbl:'NO REVIEW',col:'#64748b'}};
+
+function showRevPopup(stars,svc,cb){
+  const d=SDAT[stars]||SDAT[0];
+  G.points=Math.max(0,G.points+d.pts);G.pointsToday+=d.pts;
+  G.totalRevenue+=d.rev;G.revenueToday+=d.rev;
+  updatePBar();updateHUD();
+  const stStr=stars>0?'⭐'.repeat(stars)+'☆'.repeat(5-stars):'(No review)';
+  document.getElementById('rPopBox').innerHTML=`
+    <div class="rpop-stars">${stars>0?'⭐'.repeat(stars):'😐'}</div>
+    <div class="rpop-title" style="color:${d.col}">${d.lbl}</div>
+    <div class="rpop-svc">${svc}</div>
+    <div class="rpop-rows">
+      <div class="rpop-row"><span>Stars</span><span>${stStr}</span></div>
+      <div class="rpop-row"><span>Points</span><span style="color:${d.pts>=0?'#16a34a':'#dc2626'}">${d.pts>=0?'+':''}${d.pts}</span></div>
+      <div class="rpop-row"><span>Revenue</span><span style="color:#16a34a">+$${d.rev}</span></div>
+      <div class="rpop-row"><span>Service Quality</span><span>${G.svcQ}%</span></div>
+    </div>
+    <div class="rpop-total"><span>Total Points</span><span>${G.points.toLocaleString()} / 7,500</span></div>
+    <br><button class="btn" onclick="closeRevPop()" style="width:100%">Next Customer →</button>`;
+  document.getElementById('rPop').classList.add('on');
+  stars>0?ding():bum();
+  window._rpcb=cb;
+}
+function closeRevPop(){
+  document.getElementById('rPop').classList.remove('on');
+  if(window._rpcb){window._rpcb();window._rpcb=null;}
+  if(G.points>=WIN)setTimeout(()=>{showResults('win');},300);
+}
+
+// ═══════════════════════════════════════════
+//  COMBO
+// ═══════════════════════════════════════════
+function updateCombo(){
+  const st=document.getElementById('cStars'),lb=document.getElementById('cLbl'),sp=document.getElementById('combStrip');
+  let s='';for(let i=0;i<5;i++)s+=i<G.combo?'⭐':'☆';st.textContent=s;
+  if(G.combo>=5){G.fever=true;lb.textContent='🔥 FEVER MODE — Review success way up!';sp.classList.add('fever-strip');fanfare();}
+  else if(G.combo>=3){G.fever=false;lb.textContent=`${G.combo} in a row — keep going!`;sp.classList.remove('fever-strip');}
+  else if(G.combo>0){G.fever=false;lb.textContent=`${G.combo} review${G.combo>1?'s':''} in a row`;sp.classList.remove('fever-strip');}
+  else{G.fever=false;lb.textContent='Build your streak!';sp.classList.remove('fever-strip');}
+}
+
+// ═══════════════════════════════════════════
+//  HUD
+// ═══════════════════════════════════════════
+function updateHUD(){document.getElementById('hRat').textContent=G.rating.toFixed(1);document.getElementById('hRev').textContent=G.totalReviews;document.getElementById('hPts').textContent=G.points.toLocaleString();document.getElementById('hLost').textContent=G.lostTotal;document.getElementById('ptsNum').textContent=G.points.toLocaleString();}
+function updatePBar(){const pct=Math.min(100,(G.points/WIN)*100);document.getElementById('pBar').style.width=pct+'%';}
+
+// ═══════════════════════════════════════════
+//  TOAST
+// ═══════════════════════════════════════════
+let tT=null;
+function toast(msg,cls='ti'){const t=document.getElementById('toast');t.textContent=msg;t.className='toast '+cls;t.style.display='block';clearTimeout(tT);tT=setTimeout(()=>t.style.display='none',2700);}
+
+// ═══════════════════════════════════════════
+//  WIN / OPP ENGINE
+// ═══════════════════════════════════════════
+function buildWinsOpps(daily){
+  const wins=[],opps=[];
+
+  if(daily){
+    // Daily — only what happened TODAY
+    if(G.reviewsToday>=3){
+      wins.push({title:`You captured ${G.reviewsToday} reviews today`,why:'Customers who are asked after a completed transaction are 3x more likely to leave a review. Each of those reviews works for you 24/7 in local search.'});}
+    if(G.lostToday===0&&G.queue!==undefined){
+      wins.push({title:'You kept every customer in line today',why:'Every customer who walks out is a missed review AND risks a bad review on the way out. A full line served means maximum opportunities.'});}
+    if(G.badInteractionsToday===0){
+      wins.push({title:'Zero bad interactions today',why:'Higher service quality scores directly increase your review star rating and points per customer. Clean days compound into big wins.'});}
+    if(G.combo>=3){
+      wins.push({title:`You built a ${G.combo}-review streak`,why:'Consistent daily reviews signal to Google that your business is active — this pushes you higher in local search results over time.'});}
+    if(G.tooEarlyToday===0&&G.reviewsToday>0){
+      wins.push({title:'You asked for reviews at the right moment every time',why:'Asking before the transaction is complete signals desperation and drops customer trust. Waiting for the close turns an awkward ask into a natural one.'});}
+    if(G.wrongScriptToday===0&&G.reviewsToday>0){
+      wins.push({title:'You matched your review script to each customer',why:'A rushed customer responds to speed. A chatty customer responds to personal connection. Picking the right script can be the difference between a yes and a "maybe later."'});}
+
+    // Opportunities
+    if(G.tooEarlyToday>0){
+      opps.push({title:`You asked for the review too early ${G.tooEarlyToday} time${G.tooEarlyToday>1?'s':''}`,why:'Asking before the transaction is done signals desperation — it reduces customer trust and drops your review success rate. Wait until everything is wrapped up.'});}
+    if(G.lostToday>0){
+      opps.push({title:`You lost ${G.lostToday} customer${G.lostToday>1?'s':''} to walkouts`,why:`Each walkout has a 1 in 5 chance of becoming a bad review. ${G.badToday>0?`${G.badToday} did today — those directly hurt your rating.`:'Bad reviews without enough good ones collapse your rating fast.'}`});}
+    if(G.badInteractionsToday>0){
+      opps.push({title:`You made ${G.badInteractionsToday} poor interaction choice${G.badInteractionsToday>1?'s':''}`,why:'Bad interactions lower your service quality score, which directly reduces your review star rating and points earned per customer. Every phase matters.'});}
+    if(G.comboBreaksToday>0){
+      opps.push({title:'Your review streak broke',why:'Consistency matters more than volume. Google rewards businesses that collect reviews steadily every day — not in bursts. Each break resets your momentum.'});}
+    if(G.wrongScriptToday>0){
+      opps.push({title:`You used a mismatched review script ${G.wrongScriptToday} time${G.wrongScriptToday>1?'s':''}`,why:'A mismatched script can turn a willing customer into a "maybe later." Reading the customer — their mood and personality — turns the ask from awkward to natural.'});}
+  } else {
+    // Final — cumulative
+    if(G.totalReviews>=30){
+      wins.push({title:`You captured ${G.totalReviews} reviews over 7 days`,why:`Those reviews are estimated to reach ${(G.totalReviews*47).toLocaleString()} potential customers searching for motor vehicle services — working for you 24/7 in local search.`});}
+    if(G.rating>=4.5){
+      wins.push({title:`You maintained a ${G.rating.toFixed(1)}⭐ rating`,why:'A strong rating is the #1 reason customers choose you over a competitor. Most people won\'t even consider a business below 4.2 stars.'});}
+    if(G.totalLost<5){
+      wins.push({title:'You kept walkouts to a minimum',why:'Customers who stay get served, and served customers become review opportunities. Every walkout prevented is potential revenue and a potential 5-star review protected.'});}
+    if(G.totalPerfectPhases>20){
+      wins.push({title:'You consistently made the right call in every phase',why:'Great service quality built up through every interaction is what turns a standard transaction into a 5-star review. The review is just the result of doing everything else right.'});}
+    if(G.totalTooEarly<3){
+      wins.push({title:'You mastered review timing',why:'Asking at the right moment — after the transaction, while the customer is still happy and present — is the single biggest factor in whether you get a review or a polite no.'});}
+
+    if(G.totalTooEarly>=3){
+      opps.push({title:`You asked for reviews too early ${G.totalTooEarly} times`,why:'Timing is everything. Asking before the experience is complete feels transactional and desperate. The right moment is right after close — when they\'re happy and still in front of you.'});}
+    if(G.totalLost>=5){
+      opps.push({title:`${G.totalLost} customers walked out over the 7 days`,why:`${G.totalBadReviews} of those left bad reviews. Even 2-3 bad reviews without enough positive volume can drop your overall rating and push you down in search.`});}
+    if(G.totalBadInt>10){
+      opps.push({title:'High rate of poor interaction choices',why:'Every bad interaction lowered service quality, which lowered the stars customers were likely to leave. Better interactions = higher star ratings = more points per customer.'});}
+    if(G.totalWrongScript>5){
+      opps.push({title:'Review scripts didn\'t match customer personalities',why:'The script matters as much as the timing. A chatty customer wants a personal connection ("mention my name"). A rushed customer wants speed ("30 seconds, tap here"). Learn the cues.'});}
+  }
+
+  return {wins,opps};
+}
+
+function renderWinsOpps(daily){
+  const {wins,opps}=buildWinsOpps(daily);
+  let html='';
+  if(wins.length){
+    html+=`<div class="wo-section wins"><h4>✅ What You Did Well</h4>`;
+    wins.forEach(w=>`${html+=`<div class="wo-card win"><div class="wo-title">${w.title}</div><div class="wo-why">${w.why}</div></div>`}`);
+    html+=`</div>`;
+  }
+  if(opps.length){
+    html+=`<div class="wo-section opps"><h4>📋 Opportunities to Improve</h4>`;
+    opps.forEach(o=>`${html+=`<div class="wo-card opp"><div class="wo-title">${o.title}</div><div class="wo-why">${o.why}</div></div>`}`);
+    html+=`</div>`;
+  }
+  return html||'<div style="text-align:center;padding:14px;color:#64748b;font-size:13px;">Keep going — more data as the days progress!</div>';
+}
+
+// ═══════════════════════════════════════════
+//  NEWSPAPER
+// ═══════════════════════════════════════════
+function showNewspaper(){
+  G.competitor.reviews+=Math.floor(Math.random()*4)+1;
+  G.history.push({day:G.day,reviews:G.reviewsToday,lost:G.lostToday,bad:G.badToday,pts:G.pointsToday,total:G.totalReviews,rating:G.rating});
+  show('snp');
+  document.getElementById('npDate').textContent=`Day ${G.day} of 7 — End of Day Report`;
+
+  const hl=G.reviewsToday>=5?'🏆 STRONG DAY: REVIEWS FLOODING IN!':G.reviewsToday>=3?'STEADY PROGRESS — MOMENTUM BUILDING':G.reviewsToday>=1?'⚠️ SLOW DAY — MISSED OPPORTUNITIES':'🚨 WARNING: ZERO REVIEWS TODAY';
+  const reach=G.reviewsToday*(40+Math.floor(Math.random()*30));
+  const ahead=G.totalReviews>G.competitor.reviews;
+
+  document.getElementById('npBody').innerHTML=`
+    <div class="nphl">${hl}</div>
+    <div class="npgrid">
+      <div class="ngi"><div class="ngv" style="color:#16a34a">+${G.reviewsToday}</div><div class="ngl">New Reviews</div></div>
+      <div class="ngi"><div class="ngv">${G.totalReviews}</div><div class="ngl">Total Reviews</div></div>
+      <div class="ngi"><div class="ngv" style="color:${G.rating>=4.5?'#16a34a':'#dc2626'}">${G.rating.toFixed(1)}⭐</div><div class="ngl">Rating</div></div>
+      <div class="ngi"><div class="ngv" style="color:${G.lostToday>0?'#dc2626':'#16a34a'}">${G.lostToday}</div><div class="ngl">Customers Lost</div></div>
+    </div>
+    ${G.reviewsToday>0?`<div class="npsec good"><h4>🌟 Review Impact</h4><p>Your <strong>${G.reviewsToday} new review${G.reviewsToday>1?'s':''}</strong> are estimated to reach <strong>${reach.toLocaleString()} potential customers</strong> searching for motor vehicle services near you. Your reviews are working for you right now.</p></div>`:''}
+    ${G.lostToday>0?`<div class="npsec warn"><h4>😤 Customers Lost</h4><p>You lost <strong>${G.lostToday} customer${G.lostToday>1?'s':''}</strong> today. ${G.badToday>0?`<strong>${G.badToday} left a bad review on the way out.</strong>`:''}  Every walkout is a missed review and missed revenue.</p></div>`:''}
+    <div class="npsec"><h4>🏆 Points Today</h4><p>Earned <strong>${G.pointsToday.toLocaleString()} points</strong> today. Running total: <strong>${G.points.toLocaleString()} / 7,500</strong>.</p></div>
+    <div class="npvs">
+      <div class="npside"><h4>YOU — 1 STOP</h4><div class="npbig" style="color:${ahead?'#16a34a':'#dc2626'}">${G.totalReviews}</div><div style="font-size:12px">${G.rating.toFixed(1)}⭐</div></div>
+      <div style="font-size:20px;font-weight:700;color:#64748b">VS</div>
+      <div class="npside"><h4>QUICK TAGS</h4><div class="npbig" style="color:${!ahead?'#16a34a':'#dc2626'}">${G.competitor.reviews}</div><div style="font-size:12px">${G.competitor.rating}⭐</div></div>
+    </div>
+    <p style="font-size:12px;text-align:center;color:${ahead?'#16a34a':'#dc2626'};font-weight:700;padding:4px 0 10px">${ahead?'✅ You are AHEAD in local search rankings!':'⚠️ Competitor is LEADING — you need to catch up!'}</p>
+    ${renderWinsOpps(true)}
+    ${G.day>=3&&G.points<1800?`<div class="npsec warn"><h4>⚠️ Corporate Warning</h4><p>Points significantly below target. Focus on asking for reviews at the right moment with the right script — and keep that line moving!</p></div>`:''}`;
+
+  const btn=document.getElementById('npBtn');
+  if(G.day>=7){btn.textContent='See Final Results →';btn.onclick=()=>showResults(G.points>=WIN?'win':G.rating<3.5?'rating':'competitor');}
+  else{btn.textContent=`Continue to Day ${G.day+1} →`;btn.onclick=continueDay;}
+}
+
+function continueDay(){
+  if(G.rating<3.0){showResults('rating');return;}
+  if(G.day>=4&&G.points<1500){showResults('competitor');return;}
+  show('sg');beginDay(G.day+1);
+}
+
+// ═══════════════════════════════════════════
+//  RESULTS
+// ═══════════════════════════════════════════
+function showResults(type){
+  show('sres');
+  const el=document.getElementById('sres');
+  const wo=renderWinsOpps(false);
+
+  if(type==='win'){
+    fanfare();
+    el.innerHTML=`
+      <div class="res-ico">🏆</div>
+      <div class="res-title" style="color:#16a34a">VICTORY!</div>
+      <div class="res-sub">#1 Rated Motor Vehicle Service in the Area!</div>
+      <div class="res-card">
+        <div class="resgrid">
+          <div class="rgi"><div class="rgv" style="color:#16a34a">${G.points.toLocaleString()}</div><div class="rgl">Points ✓</div></div>
+          <div class="rgi"><div class="rgv">${G.totalReviews}</div><div class="rgl">Total Reviews</div></div>
+          <div class="rgi"><div class="rgv">${G.rating.toFixed(1)}⭐</div><div class="rgl">Final Rating</div></div>
+          <div class="rgi"><div class="rgv">$${G.totalRevenue}</div><div class="rgl">Revenue Generated</div></div>
+        </div>
+      </div>
+      <div class="res-wo">${wo}</div>
+      <div style="display:flex;gap:12px;justify-content:center;margin-top:20px;"><button class="btn" onclick="location.reload()">🔄 Play Again</button></div>`;
+  }else if(type==='rating'){
+    bum();
+    el.innerHTML=`
+      <div class="res-ico">📉</div>
+      <div class="res-title" style="color:#dc2626">LOCATION CLOSED</div>
+      <div class="res-sub">Rating Collapsed — Google Stopped Showing You in Search</div>
+      <div class="res-card">
+        <div class="resgrid">
+          <div class="rgi"><div class="rgv" style="color:#dc2626">${G.rating.toFixed(1)}⭐</div><div class="rgl">Rating (Need 4.5+)</div></div>
+          <div class="rgi"><div class="rgv">${G.points.toLocaleString()}</div><div class="rgl">Points (Need 7,500)</div></div>
+          <div class="rgi"><div class="rgv" style="color:#dc2626">${G.lostTotal}</div><div class="rgl">Customers Lost</div></div>
+          <div class="rgi"><div class="rgv">${G.totalReviews}</div><div class="rgl">Reviews Captured</div></div>
+        </div>
+      </div>
+      <div class="res-wo">${wo}</div>
+      <div style="display:flex;gap:12px;justify-content:center;margin-top:20px;"><button class="btn btn-red" onclick="location.reload()">🔄 Try Again</button></div>`;
+  }else{
+    bum();
+    el.innerHTML=`
+      <div class="res-ico">😔</div>
+      <div class="res-title" style="color:#dc2626">LOCATION CLOSED</div>
+      <div class="res-sub">Competitor Dominated — You Fell Off the Map</div>
+      <div class="res-card">
+        <div class="resgrid">
+          <div class="rgi"><div class="rgv" style="color:#dc2626">${G.points.toLocaleString()}</div><div class="rgl">Points (Need 7,500)</div></div>
+          <div class="rgi"><div class="rgv" style="color:#16a34a">${G.competitor.reviews}</div><div class="rgl">Competitor Reviews</div></div>
+          <div class="rgi"><div class="rgv">${G.totalReviews}</div><div class="rgl">Your Reviews</div></div>
+          <div class="rgi"><div class="rgv" style="color:#dc2626">${G.lostTotal}</div><div class="rgl">Customers Lost</div></div>
+        </div>
+      </div>
+      <div class="res-wo">${wo}</div>
+      <div style="display:flex;gap:12px;justify-content:center;margin-top:20px;"><button class="btn btn-red" onclick="location.reload()">🔄 Try Again</button></div>`;
+  }
+}
+</script>
+</body>
+</html>
